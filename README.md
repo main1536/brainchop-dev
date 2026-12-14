@@ -1,80 +1,55 @@
-<p align="center">
-  <a href="https://brainchop.org">
-    <img src="./public/icons/brainchop-logo.png" alt="BrainChop" width="160" />
-  </a>
-</p>
+# BrainChop：浏览器内脑部 MRI 分割
 
-<h1 align="center">BrainChop</h1>
+[在线演示](https://main1536.github.io/brainchop-dev/) · [原版网站](https://brainchop.org/) · [上游源码](https://github.com/neuroneural/brainchop)
 
-<p align="center">
-  <strong>Local, privacy-first 3D MRI brain segmentation and skull stripping in the browser.</strong>
-</p>
+## 项目出处与署名
 
-<p align="center">
-  <a href="https://brainchop.org"><strong>brainchop.org</strong></a> &middot;
-  <a href="https://www.npmjs.com/package/@brainchop/core"><code>@brainchop/core</code></a> &middot;
-  <a href="https://github.com/neuroneural/brainchop-core">Core Engine / CLI / Python</a> &middot;
-  <a href="https://huggingface.co/neuroneural/mindgrab">Hugging Face Model</a> &middot;
-  <a href="https://huggingface.co/spaces/neuroneural/mindgrab">HF Space</a> &middot;
-  <a href="https://brainchomp.org">Brainchomp (Rodent MRI)</a> &middot;
-  <a href="https://neuroneural.net/brainchop-legacy/">Legacy v3 (TF.js)</a>
-</p>
+- **上游项目：** [neuroneural/brainchop](https://github.com/neuroneural/brainchop)，本仓库基于上游提交 [`466cced`](https://github.com/neuroneural/brainchop/commit/466ccedc845fe9624289f5a0f005287060c4f0b3)。
+- **源码版权：** © 2024–2026 spikedoanz、Sergey Plis，按上游 [MIT LICENSE](LICENSE) 署名。
+- **原始软件论文作者：** Mohamed Masoud、Farfalla Hu、Sergey Plis。论文见 [JOSS（2023）](https://doi.org/10.21105/joss.05098)。
+- **本仓库维护与部署：** [main1536](https://github.com/main1536)。这是基于开源项目的独立部署，不是官方站点。
 
-BrainChop runs 3D MeshNet volumetric segmentation entirely on the user's device via [`@brainchop/core`](https://www.npmjs.com/package/@brainchop/core) (pure-JS WebGPU V4 with automatic low-memory staging, WebGL2 fallback, and multi-threaded WebAssembly CPU fallback) and renders multiplanar + 3D views with [NiiVue](https://github.com/niivue/niivue). Your scans never leave your device, and zero client-side analytics scripts are loaded.
+## 功能
 
-## Models
+BrainChop 可在浏览器内进行三维脑部 MRI 可视化、脑组织分割和去颅骨处理。应用使用 [@brainchop/core](https://www.npmjs.com/package/@brainchop/core) 执行推理，使用 [NiiVue](https://github.com/niivue/niivue) 显示切片和三维体数据。影像处理在本机浏览器内进行，无需把扫描数据上传到服务器。
 
-- **🪓🧠 Omnimodal Skull Stripping** (`mindgrab`) — Modality-agnostic skull stripping & brain masking (T1, T2, FLAIR, DWI, EPI, MRA, PDw, qT1, CT, PET) · [Hugging Face Model](https://huggingface.co/neuroneural/mindgrab) · [Interactive HF Space](https://huggingface.co/spaces/neuroneural/mindgrab)
-- **🪓 Subcortical + Tissue** (`mindmap`) — Primary 18-class cortical & subcortical parcellation
-- **⅔🧠 Tissue fraction maps (GM/WM/CSF)** (`mindmap` PVE) — Continuous GM/WM/CSF partial-volume estimation (experimental)
-- **🪓🔪 Desikan-Killiany Atlas** (`mindsnap`) — 104-region Desikan-Killiany cortical + subcortical + 5-part corpus callosum parcellation
-- **⚡🪓 Subcortical + Tissue (fast)** (`mindmap-fast`) — Fast lightweight 18-class parcellation
+| 模型 | 用途 |
+| --- | --- |
+| `mindgrab` | 多模态去颅骨、提取脑蒙版 |
+| `mindmap` | 皮层下结构和组织分割 |
+| `pve` | 估计灰质、白质、脑脊液体积分数（实验功能） |
+| `mindsnap` | Desikan–Killiany 图谱分区 |
+| `mindmap-fast` | 更轻量的皮层下结构分割 |
 
-*Icon key:* 🪓 robust models &middot; ⚡ fast lightweight model &middot; 🔪 sharp high-detail cortical parcellation.
+> 仅供研究与教学，不用于临床诊断。建议先用应用自带的公开样例体验。GitHub Pages 不提供多线程 CPU WASM 所需的跨源隔离响应头；需要该功能时请在本机运行。
 
-*Intended for research and educational use; not cleared as a medical device for clinical diagnosis.*
-
-## Development
+## 本地运行与测试
 
 ```bash
-npm install
-npm run dev         # Local dev server with COOP/COEP headers for threaded CPU WASM
-npm run build       # Production build -> dist/
-npm run test:unit   # Pure module unit tests
-npm run test:e2e    # Real-browser Playwright E2E suite (WebGPU, WebGL2, CPU WASM, Offline PWA)
+npm ci
+npm run dev         # 启动本地开发服务器
+npm run build       # 生成 dist/
+npm run test:unit   # 运行单元测试
+npm run test:e2e    # 运行 Playwright 浏览器端到端测试
 ```
 
-### URL Flags for Power Users
+也可以构建后运行 `python serve.py 5601 --open`，在本机用带跨源隔离响应头的静态服务器打开页面。
 
-- `?model=mindgrab|mindmap|pve|mindsnap|mindmap-fast` — Auto-run a model on load
-- `?backend=auto|webgpu|webgl2|cpu` — Force a specific compute backend
-- `?webgpuMode=auto|standard|low-memory|recalibrate` — Override WebGPU V4 memory/pacing auto-detection
-- `?viewer=webgl2|webgpu` — Select NiiVue's viewer renderer
-- `?ct=1`, `?comply=1`, `?border=<mm>`, `?legacyCleanup=1` — Optional preprocessing / postprocessing flags
+### URL 参数
 
-## Sibling Project: Brainchomp (Rodent MRI)
+- `?model=mindgrab`：页面加载时运行指定模型，也可填 `mindmap`、`pve`、`mindsnap` 或 `mindmap-fast`。
+- `?backend=auto|webgpu|webgl2|cpu`：选择推理后端。
+- `?webgpuMode=auto|standard|low-memory|recalibrate`：选择 WebGPU 内存策略。
+- `?viewer=webgl2|webgpu`：选择 NiiVue 渲染后端。
+- `?ct=1`、`?comply=1`、`?border=<mm>`、`?legacyCleanup=1`：可选的前处理或后处理参数。
 
-Working with mouse or rat brain MRI? Try our sibling app **[Brainchomp](https://brainchomp.org/)** ([`neuroneural/brainchomp`](https://github.com/neuroneural/brainchomp)) for privacy-first in-browser rodent brain extraction and interactive 3D mask sculpting.
+## 相关项目与论文
 
-## Legacy BrainChop v3
+- [BrainChop Core / CLI / Python](https://github.com/neuroneural/brainchop-core) · [MindGrab 模型](https://huggingface.co/neuroneural/mindgrab) · [Hugging Face 演示](https://huggingface.co/spaces/neuroneural/mindgrab)
+- [Brainchomp](https://github.com/neuroneural/brainchomp)：小鼠和大鼠脑 MRI 工具；[BrainChop v3 归档](https://github.com/neuroneural/brainchop-legacy)：旧版 TensorFlow.js 模型及仓库历史。
+- **BrainChop 平台论文：** Sergey M. Plis、Mohamed Masoud、Farfalla Hu、Taylor Hanayik、Satrajit S. Ghosh、Chris Drake、Roger Newman-Norlund、Christopher Rorden。[Aperture Neuro（2024）](https://doi.org/10.52294/001c.123059)
+- **MindGrab 论文：** Armina Fani、Mike Doan、Isabelle Le、Alex Fedorov、Malte Hoffmann、Chris Rorden、Sergey Plis。[NeuroImage（2026）](https://doi.org/10.1016/j.neuroimage.2026.122074)
+- **BrainChop 原始软件论文：** Mohamed Masoud、Farfalla Hu、Sergey Plis。[JOSS（2023）](https://doi.org/10.21105/joss.05098)
 
-Historical TensorFlow.js models and the full pre-v4 repository history are archived at [`neuroneural/brainchop-legacy`](https://github.com/neuroneural/brainchop-legacy) and accessible via [`brainchop.org/v3/`](https://brainchop.org/v3/).
+原始版权和许可证正文保留在 [LICENSE](LICENSE)。
 
-## Citations
-
-1. **BrainChop Edge Ecosystem (primary `brainchop.org` reference):**
-   Sergey M. Plis, Mohamed Masoud, Farfalla Hu, Taylor Hanayik, Satrajit S. Ghosh, Chris Drake, Roger Newman-Norlund, and Christopher Rorden. *Brainchop: Providing an edge ecosystem for deployment of neuroimaging artificial intelligence models.* Aperture Neuro, 4, 2024. [DOI: 10.52294/001c.123059](https://doi.org/10.52294/001c.123059)
-
-2. **MindGrab (`mindgrab` skull stripping):**
-   Armina Fani, Mike Doan, Isabelle Le, Alex Fedorov, Malte Hoffmann, Chris Rorden, and Sergey Plis. *MindGrab: A spectrally-motivated architecture for accessible deep learning in neuroimaging.* NeuroImage, 338:122074, 2026. [DOI: 10.1016/j.neuroimage.2026.122074](https://doi.org/10.1016/j.neuroimage.2026.122074)
-
-3. **Original BrainChop Software Paper:**
-   Mohamed Masoud, Farfalla Hu, and Sergey Plis. *Brainchop: In-browser MRI volumetric segmentation and rendering.* Journal of Open Source Software, 8(83):5098, 2023. [DOI: 10.21105/joss.05098](https://doi.org/10.21105/joss.05098)
-
-## License
-
-MIT — see [LICENSE](LICENSE).
-
-## This distribution
-
-Derived from [neuroneural/brainchop](https://github.com/neuroneural/brainchop) at commit 466ccedc845fe9624289f5a0f005287060c4f0b3. Retains the upstream MIT license and bundled upstream demo image. The optional local server adds cross-origin isolation headers for threaded CPU WASM; GitHub Pages may not provide the same headers.
